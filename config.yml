@@ -29,7 +29,7 @@ schedule:
   timezone: Asia/Manila
 
   # Local time of day to publish, 24-hour "HH:MM".
-  publish_at: "09:15"
+  publish_at: "10:00"
 
   # How long after publish_at a run still counts as "on time". Give it
   # room: GitHub's scheduled runs are often 5-20 minutes late, and are
