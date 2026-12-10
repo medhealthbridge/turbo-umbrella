@@ -13,7 +13,10 @@ const ALLOWED = {
   images: ["enabled", "quality"],
   dashboard: ["title", "subtitle", "currency"],
 };
-export const PLATFORMS = ["gumroad", "etsy", "raketph", "payhip", "lemonsqueezy"];
+export const PLATFORMS = [
+  "gumroad", "etsy", "raketph", "payhip", "lemonsqueezy",
+  "amazonkdp", "tpt", "creativefabrica", "shopee", "lazada",
+];
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 export function clean(incoming) {

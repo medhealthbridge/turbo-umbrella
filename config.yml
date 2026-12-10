@@ -197,6 +197,27 @@ platforms:
     # currency: PHP        # label only; set price: to override the Gumroad price
     # price: 249
 
+  amazonkdp:
+    enabled: true          # no API: a paperback listing + print numbers to upload by hand. docs/MANUAL-STORES.md
+    # author: "Crayon & Giggles"   # defaults to marketing.shop_name
+    # trim: [8.5, 11]
+    # paper: white                 # white | cream | color
+    # single_sided: true           # blank back behind every coloring page
+
+  tpt:
+    enabled: true          # Teachers Pay Teachers: no API, paste-ready listing
+
+  creativefabrica:
+    enabled: false         # paste-ready; switch on once you're an approved designer
+
+  shopee:
+    enabled: false         # paste-ready; check Shopee PH allows PDF downloads first
+    # price: 249           # in PHP
+
+  lazada:
+    enabled: false         # paste-ready; Lazada digital goods need a business account + whitelisting
+    # price: 249           # in PHP
+
   etsy:
     enabled: false         # setup: docs/ETSY.md
     # Needs secrets: ETSY_API_KEY, ETSY_SHOP_ID, ETSY_REFRESH_TOKEN

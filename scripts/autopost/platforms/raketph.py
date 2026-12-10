@@ -6,3 +6,4 @@ from .manual import ManualListing
 class RaketPH(ManualListing):
     name = "raketph"
     label = "Raket.ph"
+    currency = "PHP"
