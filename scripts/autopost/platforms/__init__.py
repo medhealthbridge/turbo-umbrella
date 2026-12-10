@@ -11,12 +11,12 @@ from .lemonsqueezy import LemonSqueezy
 from .payhip import Payhip
 from .raketph import RaketPH
 from .amazonkdp import AmazonKDP
-from .stores import CreativeFabrica, Lazada, Shopee, TeachersPayTeachers
+from .stores import CreativeFabrica, TeachersPayTeachers
 
 
 REGISTRY = {p.name: p for p in (
     Gumroad, Payhip, LemonSqueezy, Etsy, RaketPH,
-    AmazonKDP, TeachersPayTeachers, CreativeFabrica, Shopee, Lazada,
+    AmazonKDP, TeachersPayTeachers, CreativeFabrica,
 )}
 
 

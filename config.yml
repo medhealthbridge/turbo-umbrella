@@ -210,14 +210,6 @@ platforms:
   creativefabrica:
     enabled: false         # paste-ready; switch on once you're an approved designer
 
-  shopee:
-    enabled: false         # paste-ready; check Shopee PH allows PDF downloads first
-    # price: 249           # in PHP
-
-  lazada:
-    enabled: false         # paste-ready; Lazada digital goods need a business account + whitelisting
-    # price: 249           # in PHP
-
   etsy:
     enabled: false         # setup: docs/ETSY.md
     # Needs secrets: ETSY_API_KEY, ETSY_SHOP_ID, ETSY_REFRESH_TOKEN

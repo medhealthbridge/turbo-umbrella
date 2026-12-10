@@ -37,20 +37,3 @@ class CreativeFabrica(ManualListing):
         return ["## Category", "Printables > Coloring Pages (kids)", "",
                 "## Tags", ", ".join(_tags(book, 15)), ""]
 
-
-class Shopee(ManualListing):
-    name = "shopee"
-    label = "Shopee"
-    currency = "PHP"
-    hosts_file = True
-    notes = ("Check first: Shopee PH may prohibit digital products that are instantly accessible. "
-             "Ask Shopee seller support in writing before listing a PDF, or sell a printed copy instead.")
-
-
-class Lazada(ManualListing):
-    name = "lazada"
-    label = "Lazada"
-    currency = "PHP"
-    hosts_file = True
-    notes = ("Check first: Lazada's Digital Goods category reportedly needs a business (corporate) seller "
-             "account and whitelisting. Ask Lazada seller support before listing a PDF.")
