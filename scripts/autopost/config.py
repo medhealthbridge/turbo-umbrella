@@ -137,9 +137,9 @@ class Config:
 
     @property
     def folder_id(self):
-        """Repository variable wins over config.yml, so you can point a fork
-        at a different folder without editing the file."""
-        return (os.environ.get("GDRIVE_FOLDER_ID") or self.get("source.folder_id") or "").strip()
+        """The panel's folder (or config.yml's) first, so a change in the panel
+        takes effect; the GDRIVE_FOLDER_ID repository variable otherwise."""
+        return (self.get("source.folder_id") or os.environ.get("GDRIVE_FOLDER_ID") or "").strip()
 
     @property
     def publish_time(self):

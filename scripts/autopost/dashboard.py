@@ -56,7 +56,7 @@ def build(cfg, st, queue=None, output=None):
         },
         "platforms": cfg.enabled_platforms(),
         # The folder this run watched, so the panel can link to it.
-        "source": {"folder_id": cfg.get("source.folder_id") or ""},
+        "source": {"folder_id": cfg.folder_id},
         "networks": cfg.enabled_networks(),
         "queue": queue,
         "books": entries,

@@ -66,7 +66,10 @@ source:
   #                                  ^------------ this ------------^
   # Setting it here means you do NOT need the GDRIVE_FOLDER_ID
   # repository variable (if that variable is set, it wins).
-  folder_id: "161VeirIHlTqbRb3__oURDOMVVRv4KD3N"
+  # Set the folder in the control panel (Start here → Use a different folder)
+  # or as the GDRIVE_FOLDER_ID repository variable — not here: this file is
+  # public, and a folder shared "anyone with the link" would give the PDFs away.
+  folder_id: ""
 
   # Also look inside sub-folders of the folder above.
   recursive: true
