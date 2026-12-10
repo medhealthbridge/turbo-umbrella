@@ -15,7 +15,7 @@ const ALLOWED = {
 };
 export const PLATFORMS = [
   "gumroad", "etsy", "raketph", "payhip", "lemonsqueezy",
-  "amazonkdp", "tpt", "creativefabrica", "shopee", "lazada",
+  "amazonkdp", "tpt", "creativefabrica",
 ];
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 

@@ -1,7 +1,7 @@
 """Platforms with no product-creation API: write a ready-to-paste listing.
 
-Used by Raket.ph, Payhip, Lemon Squeezy, Teachers Pay Teachers, Creative
-Fabrica, Shopee and Lazada; Amazon KDP builds on it (see amazonkdp.py). Each writes everything you would
+Used by Raket.ph, Payhip, Lemon Squeezy, Teachers Pay Teachers and Creative
+Fabrica; Amazon KDP builds on it (see amazonkdp.py). Each writes everything you would
 type into content/<platform>/<slug>/ and reports the book as a draft. Open the
 folder, copy across, publish. The workflow commits it like the social packs.
 Each store's own rules and fees are not checked here.
