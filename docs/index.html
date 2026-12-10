@@ -62,7 +62,7 @@ header .grow{flex:1 1 220px;min-width:0}
 
 label{display:block;font-size:13px;font-weight:560;margin:0 0 5px}
 label .hint{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
-input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],input[type=search],select,textarea{
+input[type=text],input[type=url],input[type=password],input[type=number],input[type=date],input[type=time],input[type=search],select,textarea{
   width:100%;background:var(--panel-2);color:var(--ink);border:1px solid var(--line);
   border-radius:9px;padding:9px 11px;font:inherit;font-size:14px;color-scheme:light dark}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
@@ -81,11 +81,11 @@ textarea{min-height:88px;resize:vertical;line-height:1.5}
 .switch input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 .switch b{display:block;font-size:14px}
 
-button.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:9px;
+button.btn,a.btn{display:inline-block;text-decoration:none;background:var(--accent);color:var(--accent-ink);border:0;border-radius:9px;
   padding:9px 15px;font:inherit;font-size:14px;font-weight:560;cursor:pointer;white-space:nowrap}
-button.btn:hover{filter:brightness(1.08)}
+button.btn:hover,a.btn:hover{filter:brightness(1.08)}
 button.btn:disabled{opacity:.5;cursor:default}
-button.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+button.ghost,a.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
 button.ghost:hover{border-color:var(--muted);filter:none}
 button.small{padding:5px 10px;font-size:12.5px;border-radius:8px}
 button.danger{color:var(--bad)}
@@ -101,10 +101,11 @@ button.danger{color:var(--bad)}
 .list{display:flex;flex-direction:column;gap:3px}
 .item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;
   background:var(--panel-2);border:1px solid transparent;text-align:left;width:100%;font:inherit;color:inherit}
-button.item{cursor:pointer}
-button.item:hover{border-color:var(--line)}
+button.item,a.item{cursor:pointer;text-decoration:none}
+button.item:hover,a.item:hover{border-color:var(--line)}
 .item[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .item .meta{color:var(--muted);font-size:12.5px}
+.item details .sub ol{margin:4px 0 0 18px;padding:0}
 .item .grow{flex:1;min-width:0}
 .item .t{font-weight:560;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .day{font-size:12px;font-weight:620;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 2px 6px}
@@ -160,7 +161,9 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:34px}
   </header>
 
   <div class="tabs" role="tablist">
+    <button role="tab" data-tab="start" onclick="showTab('start')">Start here</button>
     <button role="tab" data-tab="overview" onclick="showTab('overview')">Overview</button>
+    <button role="tab" data-tab="sales" onclick="showTab('sales')">Sales</button>
     <button role="tab" data-tab="calendar" onclick="showTab('calendar')">Calendar</button>
     <button role="tab" data-tab="books" onclick="showTab('books')">Books</button>
     <button role="tab" data-tab="schedule" onclick="showTab('schedule')">Schedule</button>
@@ -174,7 +177,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:34px}
 </div>
 
 <script>
-const TABS = ["overview", "calendar", "books", "schedule", "marketing"];
+const TABS = ["start", "overview", "sales", "calendar", "books", "schedule", "marketing"];
 let STATE = null, TAB = "overview", BOOK = null, FILTER = "all", QUERY = "";
 
 /* ================================================================ helpers */
@@ -283,7 +286,8 @@ async function load() {
   $("app").hidden = false;
   STATE = await api("state");
   $("repo-line").textContent = `${STATE.repo} · times in ${tz()}`;
-  showTab(location.hash.slice(1) || TAB);
+  const firstTab = checks().some((c) => !c.optional && c.state !== "ok") ? "start" : "overview";
+  showTab(location.hash.slice(1) || firstTab);
 }
 
 async function refresh() {
@@ -322,8 +326,175 @@ function showTab(tab) {
 
 function render() {
   if (!STATE) return;
-  $("view").innerHTML = ({ overview, calendar, books, schedule, marketing })[TAB]();
+  $("view").innerHTML = ({ start, overview, sales, calendar, books, schedule, marketing })[TAB]();
   if (TAB === "calendar") setDefaultTime();
+}
+
+/* ------------------------------------------------------------ start here */
+// The folder the publisher actually watched on its last run, else the one
+// saved in the panel. config.yml isn't deployed, so it can't be read here.
+function folderId() {
+  const last = (STATE.history || [])[0];
+  const fromRun = last && last.summary && last.summary.source && last.summary.source.folder_id;
+  return setting("source.folder_id", "") || fromRun || "";
+}
+const folderUrl = (id) => `https://drive.google.com/drive/folders/${encodeURIComponent(id)}`;
+const REPO_URL = () => `https://github.com/${STATE.repo}`;
+
+function ago(when) {
+  if (!when) return "";
+  const h = (Date.now() - new Date(when).getTime()) / 36e5;
+  return h < 1 ? "less than an hour ago" : h < 48 ? `${Math.round(h)} hours ago` : `${Math.round(h / 24)} days ago`;
+}
+
+function checks() {
+  const s = STATE.setup || {};
+  const last = (STATE.history || [])[0];
+  const lastAt = last && (last.finished_at || last.started_at);
+  const fresh = lastAt && Date.now() - new Date(lastAt).getTime() < 3 * 864e5;
+  const files = STATE.books.filter((b) => b.file).length;
+  const live = STATE.books.filter((b) => b.state === "live").length;
+  const report = (STATE.reports || [])[0];
+  const secrets = `GitHub → your repository → Settings → Secrets and variables → Actions`;
+  const vercel = `Vercel → turbo-umbrella → Settings → Environment Variables (Production), then redeploy`;
+  return [
+    { title: "Website and database", state: "ok", note: "You're signed in, so the panel and your Neon database are connected." },
+    { title: "The publisher (runs every hour on GitHub)",
+      state: fresh ? "ok" : "todo",
+      note: fresh ? `Last run ${ago(lastAt)}.` : lastAt ? `Last run ${ago(lastAt)} — it should run every hour.` : "It hasn't reported to the database yet.",
+      how: `Add <b>DATABASE_URL</b> (your Neon connection string) under ${secrets}. Runs then show up here within the hour.` },
+    { title: "Google Drive folder (where your PDFs go)",
+      state: files ? "ok" : fresh ? "warn" : "todo",
+      note: files ? `${files} PDF${files === 1 ? "" : "s"} found so far.` : fresh ? "The publisher runs, but has found no PDFs yet: the folder is empty or not shared with it." : "Not connected yet.",
+      how: `<ol><li>In Google Cloud, create a service account and download its JSON key.</li>
+        <li>Add the whole JSON as <b>GOOGLE_SERVICE_ACCOUNT_JSON</b> under ${secrets}.</li>
+        <li>In Google Drive, share your folder with the service account's email (it ends in <code>iam.gserviceaccount.com</code>), as Viewer.</li>
+        <li>Check the folder link below is the right one.</li></ol>` },
+    { title: "Gumroad (posting your products)",
+      state: live ? "ok" : "unknown",
+      note: live ? `${live} product${live === 1 ? "" : "s"} live.` : "Can't tell yet: it shows as connected once the first book goes live.",
+      how: `In Gumroad: Settings → Advanced → Applications → create an application → Generate access token. Add it as <b>GUMROAD_ACCESS_TOKEN</b> under ${secrets}.` },
+    { title: "Daily sales report (8:00 AM)",
+      state: report ? "ok" : s.gumroad_token && s.cron_secret ? "warn" : "todo",
+      note: report ? `Last report: ${esc(report.day)}.` : s.gumroad_token && s.cron_secret ? "Set up — the first report arrives at 8:00 AM Manila time." :
+        `Missing in Vercel: ${[!s.gumroad_token && "GUMROAD_ACCESS_TOKEN", !s.cron_secret && "CRON_SECRET"].filter(Boolean).join(", ")}.`,
+      how: `Add the same Gumroad token as <b>GUMROAD_ACCESS_TOKEN</b> in ${vercel}.` },
+    { title: "“Run it now” button", optional: true, state: s.github ? "ok" : "off",
+      note: s.github ? "Ready." : "Optional. Without it everything still runs on schedule.",
+      how: `Create a GitHub fine-grained token for this repository with <b>Actions: read and write</b>, and add it as <b>GITHUB_TOKEN</b> in ${vercel}.` },
+    { title: "Claude writes the promo drafts", optional: true, state: s.anthropic ? "ok" : "off",
+      note: s.anthropic ? "On." : "Optional. Without it you get simpler template drafts.",
+      how: `Add an Anthropic API key as <b>ANTHROPIC_API_KEY</b> in ${vercel} (and under ${secrets} for the listing copy).` },
+  ];
+}
+
+const CHECK_CHIP = { ok: ["ok", "connected"], todo: ["bad", "to do"], warn: ["warn", "check"], unknown: ["", "not yet"], off: ["", "optional"] };
+
+function start() {
+  const id = folderId();
+  const list = checks();
+  const todo = list.filter((c) => !c.optional && c.state !== "ok").length;
+  const rows = list.map((c) => {
+    const [kind, label] = CHECK_CHIP[c.state];
+    return `<div class="item" style="align-items:flex-start"><span class="chip ${kind}" style="min-width:86px;justify-content:center">${label}</span>
+      <div class="grow"><div class="t" style="white-space:normal">${esc(c.title)}</div><div class="meta">${c.note}</div>
+      ${c.how && c.state !== "ok" ? `<details style="margin-top:6px"><summary class="meta" style="cursor:pointer">How to connect</summary>
+        <div class="sub" style="margin-top:6px;line-height:1.55">${c.how}</div></details>` : ""}</div></div>`;
+  }).join("");
+  const stores = STORES.map((st) => {
+    const on = setting(`platforms.${st.key}.enabled`, st.on);
+    return `<div class="item"><span class="chip ${on ? "ok" : ""}">${on ? "on" : "off"}</span>
+      <div class="grow"><div class="t">${esc(st.label)}</div><div class="meta">${esc(st.how)}</div></div></div>`;
+  }).join("");
+
+  return `
+    <div class="card">
+      <h2>How to add a book</h2>
+      <p class="sub" style="margin-bottom:12px">You don't paste a link for each book. The publisher watches one Google Drive folder:</p>
+      <ol class="sub" style="line-height:1.7;margin:0 0 14px 18px;padding:0">
+        <li>Export your book from Canva as a <b>PDF</b>.</li>
+        <li>Drop it into your Drive folder.</li>
+        <li>Within the hour it shows up under <a href="#books" onclick="showTab('books')">Books</a> as <b>PDF ready</b>.</li>
+        <li>It goes out at your daily time (${esc(setting("schedule.publish_at", "10:00"))}), or pick a time in <a href="#calendar" onclick="showTab('calendar')">Calendar</a>.</li>
+      </ol>
+      ${id ? `<a class="btn" href="${esc(folderUrl(id))}" target="_blank" rel="noopener">Open my Drive folder</a>`
+           : '<p class="sub">No folder known yet — paste its link below.</p>'}
+      <div style="margin-top:16px"><label for="f-link">Use a different folder <span class="hint">Paste the folder's link from Google Drive</span></label>
+        <div class="row" style="align-items:flex-end"><div class="field" style="flex:3"><input id="f-link" type="url" placeholder="https://drive.google.com/drive/folders/…"></div>
+        <div class="field" style="flex:0 0 auto"><button class="btn ghost" id="save-folder" onclick="saveFolder()">Save folder</button></div></div></div>
+    </div>
+    <div class="card">
+      <h2>Connections ${todo ? `<span class="chip bad" style="margin-left:6px">${todo} to do</span>` : '<span class="chip ok" style="margin-left:6px">all set</span>'}</h2>
+      <p class="sub" style="margin-bottom:12px">Keys and passwords are never shown here — only whether each one is set.</p>
+      <div class="list">${rows}</div>
+    </div>
+    <div class="card">
+      <h2>Where your books go</h2>
+      <div class="list">${stores}</div>
+      <p class="sub" style="margin-top:12px">Change these under <a href="#schedule" onclick="showTab('schedule')">Schedule</a>.
+        Paste-ready listings are in your repository under <a href="${esc(REPO_URL())}/tree/main/content" target="_blank" rel="noopener">content/</a>.</p>
+    </div>
+    <div class="card">
+      <h2>Where everything is</h2>
+      <div class="list">
+        <a class="item" href="#sales" onclick="showTab('sales')"><div class="grow"><div class="t">Sales</div><div class="meta">Sales and revenue from the daily report</div></div></a>
+        <a class="item" href="/admin" target="_blank" rel="noopener"><div class="grow"><div class="t">Full daily report</div><div class="meta">Promo drafts for Pinterest, Facebook and TikTok, and a template idea</div></div></a>
+        <a class="item" href="${esc(REPO_URL())}/actions" target="_blank" rel="noopener"><div class="grow"><div class="t">Publisher runs on GitHub</div><div class="meta">Every hourly run and its log</div></div></a>
+      </div>
+    </div>`;
+}
+
+function folderFromLink(text) {
+  const t = String(text || "").trim();
+  const m = t.match(/\/folders\/([A-Za-z0-9_-]{10,})/) || t.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+  if (m) return m[1];
+  return /^[A-Za-z0-9_-]{10,}$/.test(t) ? t : "";
+}
+
+function saveFolder() {
+  const id = folderFromLink($("f-link").value);
+  if (!id) return say("That doesn't look like a Google Drive folder link.", "bad");
+  return saveSettings("save-folder", (m) => { m.source = { ...(m.source || {}), folder_id: id }; }).then(render);
+}
+
+/* ------------------------------------------------------------------ sales */
+function money(cents, cur) {
+  const n = (Number(cents) || 0) / 100;
+  return `${n.toFixed(2)} ${String(cur || "usd").toUpperCase()}`;
+}
+
+function sales() {
+  const reports = STATE.reports || [];
+  if (!reports.length) {
+    const s = STATE.setup || {};
+    return `<div class="card"><h2>Sales</h2><div class="empty">No sales report yet.
+      ${s.gumroad_token && s.cron_secret ? "The first one arrives at 8:00 AM Manila time."
+        : "It needs <b>GUMROAD_ACCESS_TOKEN</b> in Vercel first — see <a href=\"#start\" onclick=\"showTab('start')\">Start here</a>."}
+      <div class="sub" style="margin-top:8px">Gumroad's API gives sales and revenue; page views and traffic stay in your Gumroad dashboard.</div></div></div>`;
+  }
+  const r = reports[0].summary || {};
+  const cur = r.currency;
+  const products = (r.products || []).map((p) => `<div class="item"><div class="grow"><div class="t">${esc(p.name)}</div>
+      <div class="meta">${p.sales_7d} sale${p.sales_7d === 1 ? "" : "s"} this week · ${esc(money(p.revenue_7d_cents, cur))} · ${p.all_time_sales} all time</div></div>
+      ${p.url ? `<a class="meta" href="${esc(p.url)}" target="_blank" rel="noopener">open</a>` : ""}</div>`).join("") || '<div class="empty">No products yet.</div>';
+  const days = reports.map((d) => {
+    const x = d.summary || {};
+    return `<div class="item"><div class="when">${esc(d.day)}</div><div class="grow"><div class="meta">
+      24 h: ${(x.last_24h || {}).sales || 0} sales · ${esc(money((x.last_24h || {}).revenue_cents, x.currency))} &nbsp;·&nbsp;
+      7 days: ${(x.last_7d || {}).sales || 0} sales · ${esc(money((x.last_7d || {}).revenue_cents, x.currency))}</div></div>
+      <a class="meta" href="/admin?day=${esc(d.day)}" target="_blank" rel="noopener">report</a></div>`;
+  }).join("");
+  return `
+    <div class="kpis">
+      <div class="kpi"><div class="n">${esc(money((r.last_24h || {}).revenue_cents, cur))}</div><div class="l">last 24 h · ${(r.last_24h || {}).sales || 0} sales</div></div>
+      <div class="kpi"><div class="n">${esc(money((r.last_7d || {}).revenue_cents, cur))}</div><div class="l">last 7 days · ${(r.last_7d || {}).sales || 0} sales</div></div>
+      <div class="kpi"><div class="n" style="font-size:16px">${esc((r.best || {}).name || "—")}</div><div class="l">best seller</div></div>
+      <div class="kpi"><div class="n" style="font-size:16px">${esc((r.worst || {}).name || "—")}</div><div class="l">needs a push</div></div>
+    </div>
+    <div class="card"><h2>Products this week</h2><div class="list">${products}</div></div>
+    <div class="card"><h2>Daily reports</h2><div class="list">${days}</div>
+      <div class="actions" style="margin-top:14px"><a class="btn" href="/admin" target="_blank" rel="noopener">Open today's promo drafts</a></div></div>
+    <p class="sub">From Gumroad's sales data, updated every morning at 8:00 AM. Page views and traffic stay in your Gumroad dashboard.</p>`;
 }
 
 /* ------------------------------------------------------------- overview */

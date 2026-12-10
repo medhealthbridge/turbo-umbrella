@@ -261,3 +261,20 @@ test("the panel can only switch known stores on and off", async () => {
   assert.deepEqual(out.platforms, { etsy: { enabled: true }, gumroad: { publish: false } });
   assert.equal(out.marketing.shop_name, "Crayon & Giggles");
 });
+
+test("state says which connections exist, never their values", { skip }, async () => {
+  process.env.GUMROAD_ACCESS_TOKEN = "gum-secret-value-123";
+  process.env.CRON_SECRET = "cron-secret-value-0123456789";
+  delete process.env.ANTHROPIC_API_KEY;
+  try {
+    const r = await call(api.state, { cookie });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.data.setup, { gumroad_token: true, cron_secret: true, anthropic: false, github: false });
+    const text = JSON.stringify(r.data);
+    assert.ok(!text.includes("gum-secret-value") && !text.includes("cron-secret-value"), "no secret value in the response");
+    assert.ok(Array.isArray(r.data.reports));
+  } finally {
+    delete process.env.GUMROAD_ACCESS_TOKEN;
+    delete process.env.CRON_SECRET;
+  }
+});

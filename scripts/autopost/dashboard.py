@@ -55,6 +55,8 @@ def build(cfg, st, queue=None, output=None):
             "max_per_run": cfg.get("schedule.max_per_run"),
         },
         "platforms": cfg.enabled_platforms(),
+        # The folder this run watched, so the panel can link to it.
+        "source": {"folder_id": cfg.get("source.folder_id") or ""},
         "networks": cfg.enabled_networks(),
         "queue": queue,
         "books": entries,

@@ -3,7 +3,7 @@ import { guard, json, listRuns, githubConfigured, REPO, BRANCH } from "./_lib.js
 import { db } from "./_db.js";
 
 export default guard(async (req, res) => {
-  const [settingsRows, books, seen, schedule, artwork, runs, ghRuns] = await Promise.all([
+  const [settingsRows, books, seen, schedule, artwork, runs, ghRuns, reports] = await Promise.all([
     db("select data, updated_at from autopost_settings where id = 1"),
     db("select slug, override, record, status, published_at, updated_at from autopost_books order by slug"),
     db("select file_id, name, slug, size, first_seen from autopost_seen order by first_seen"),
@@ -16,6 +16,9 @@ export default guard(async (req, res) => {
     db("select slug, kind, source, updated_at from autopost_artwork order by slug, kind"),
     db("select id, started_at, finished_at, summary from autopost_runs order by id desc limit 10"),
     listRuns(8).catch(() => []),
+    db(`select day::text as day, created_at, report->'summary' as summary,
+               report->>'drafts_source' as drafts_source
+          from autopost_daily_reports order by day desc limit 14`),
   ]);
 
   // One list of books, whatever state each is in:
@@ -48,7 +51,18 @@ export default guard(async (req, res) => {
   }
   for (const book of bySlug.values()) book.artwork = art[book.slug] || {};
 
+  // Which connections exist on this deployment — yes/no only, never a value.
+  const has = (name) => Boolean((process.env[name] || "").trim());
+  const setup = {
+    gumroad_token: has("GUMROAD_ACCESS_TOKEN"),
+    cron_secret: (process.env.CRON_SECRET || "").trim().length >= 16,
+    anthropic: has("ANTHROPIC_API_KEY"),
+    github: githubConfigured(),
+  };
+
   return json(res, 200, {
+    setup,
+    reports,
     repo: REPO,
     branch: BRANCH,
     github: githubConfigured(),
