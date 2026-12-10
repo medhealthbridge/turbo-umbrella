@@ -166,7 +166,8 @@ def main():
         r = rk.RaketPH(cfg).publish(book, pdf)
         text = (tmp / "content/raketph/animal-friends/listing.md").read_text()
         check(r["status"] == "prepared" and (tmp / "content/raketph/animal-friends/cover.jpg").exists(), "a listing and cover are written")
-        check("249" in text and "drive.google.com/file/d/DRIVEID123" in text and "<" not in text, "price, Drive link, plain text")
+        check("249" in text and "<" not in text, "price and plain-text description")
+        check("DRIVEID123" not in text and "drive.google.com/file" not in text, "no PDF share link in the committed listing (public repo)")
         rk.RaketPH(cfg, dry_run=True).publish(book, pdf)
 
         print("payhip / lemon squeezy")

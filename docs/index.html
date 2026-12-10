@@ -336,7 +336,7 @@ function render() {
 function folderId() {
   const last = (STATE.history || [])[0];
   const fromRun = last && last.summary && last.summary.source && last.summary.source.folder_id;
-  return setting("source.folder_id", "") || fromRun || "";
+  return fromRun || setting("source.folder_id", "");
 }
 const folderUrl = (id) => `https://drive.google.com/drive/folders/${encodeURIComponent(id)}`;
 const REPO_URL = () => `https://github.com/${STATE.repo}`;
@@ -369,7 +369,8 @@ function checks() {
       how: `<ol><li>In Google Cloud, create a service account and download its JSON key.</li>
         <li>Add the whole JSON as <b>GOOGLE_SERVICE_ACCOUNT_JSON</b> under ${secrets}.</li>
         <li>In Google Drive, share your folder with the service account's email (it ends in <code>iam.gserviceaccount.com</code>), as Viewer.</li>
-        <li>Check the folder link below is the right one.</li></ol>` },
+        <li>Keep the folder's <b>General access</b> on <b>Restricted</b>. If it says “Anyone with the link”, anyone who finds the link can download your books free.</li>
+        <li>Save your folder's link below (Start here → Use a different folder).</li></ol>` },
     { title: "Gumroad (posting your products)",
       state: live ? "ok" : "unknown",
       note: live ? `${live} product${live === 1 ? "" : "s"} live.` : "Can't tell yet: it shows as connected once the first book goes live.",
@@ -417,6 +418,8 @@ function start() {
         <li>Within the hour it shows up under <a href="#books" onclick="showTab('books')">Books</a> as <b>PDF ready</b>.</li>
         <li>It goes out at your daily time (${esc(setting("schedule.publish_at", "10:00"))}), or pick a time in <a href="#calendar" onclick="showTab('calendar')">Calendar</a>.</li>
       </ol>
+      ${(() => { const saved = setting("source.folder_id", ""); return saved && id && saved !== id
+        ? `<p class="msg warn show" style="margin-bottom:12px">You saved a new folder; the publisher switches to it on its next run.</p>` : ""; })()}
       ${id ? `<a class="btn" href="${esc(folderUrl(id))}" target="_blank" rel="noopener">Open my Drive folder</a>`
            : '<p class="sub">No folder known yet — paste its link below.</p>'}
       <div style="margin-top:16px"><label for="f-link">Use a different folder <span class="hint">Paste the folder's link from Google Drive</span></label>
