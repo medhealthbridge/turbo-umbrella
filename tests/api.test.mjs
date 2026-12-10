@@ -245,3 +245,19 @@ test("starting a run without a GitHub token explains the fallback", { skip }, as
   assert.match(r.data.error, /GITHUB_TOKEN/);
   assert.match(r.data.error, /Scheduling still works/);
 });
+
+// ------------------------------------------------------------- stores
+
+test("the panel can only switch known stores on and off", async () => {
+  const { clean } = await import("../api/settings.js");
+  const out = clean({
+    platforms: {
+      etsy: { enabled: true, taxonomy_id: 99, api_key: "x" },
+      gumroad: { enabled: "yes", publish: false },
+      evil: { enabled: true },
+    },
+    marketing: { shop_name: "Crayon & Giggles" },
+  });
+  assert.deepEqual(out.platforms, { etsy: { enabled: true }, gumroad: { publish: false } });
+  assert.equal(out.marketing.shop_name, "Crayon & Giggles");
+});

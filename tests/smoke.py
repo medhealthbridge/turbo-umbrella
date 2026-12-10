@@ -339,6 +339,11 @@ def main():
         check("run succeeded", second.returncode == 0)
         check("nothing new was published", "nothing new to publish" in second.stdout)
         check("still exactly one product", len(products()) == 1, f"{len(products())} products")
+        if backend.name == "files":
+            status = repo / "docs" / "status.json"
+            before = status.read_bytes()
+            run("--force")
+            check("an idle run leaves status.json untouched (no hourly commit)", status.read_bytes() == before)
 
         print("\n3. a crashed run is repaired, not duplicated")
         backend.mark_all_failed()
@@ -417,6 +422,19 @@ def main():
         check("a due post with no PDF yet does not fail the run", wait.returncode == 0)
         check("it stays scheduled, waiting for the PDF", backend.post_status(missing) == "scheduled")
         check("and says so", "waiting for the PDF" in wait.stdout)
+
+        print("\n8. a store switched on without its keys does not stop the others")
+        for key in ("ETSY_API_KEY", "ETSY_SHOP_ID", "ETSY_REFRESH_TOKEN"):
+            env.pop(key, None)
+        backend.set_settings({"schedule": {"auto": True}, "platforms": {"etsy": {"enabled": True}}})
+        make_pdf(drive / "rainbow-shapes.pdf", "Rainbow Shapes", 12)
+        mixed = run("--force")
+        if mixed.returncode != 0:
+            print(mixed.stdout[-2500:]); print(mixed.stderr[-1500:])
+        check("run succeeded", mixed.returncode == 0)
+        said = mixed.stdout + mixed.stderr
+        check("Etsy was skipped with the reason", "Etsy skipped this run" in said and "ETSY_" in said)
+        check("Gumroad still published the new book", bool(named("Rainbow Shapes")) and named("Rainbow Shapes")[0]["published"])
 
         print(f"\n{len(PASSED)} passed, {len(FAILED)} failed  [{backend.name}]")
         if FAILED:

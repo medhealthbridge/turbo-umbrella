@@ -339,7 +339,7 @@ function overview() {
       <div class="meta">${esc(fmtDay(p.publish_at))} · ${esc(relative(p.publish_at))}${p.last_error ? " · ⚠ " + esc(p.last_error) : ""}</div></div>
       ${p.status === "dispatched" ? '<span class="chip info">publishing</span>' : ""}</div>`).join("")
     || `<div class="empty">Nothing on the calendar. ${setting("schedule.auto", true)
-          ? `New books go out automatically at ${esc(setting("schedule.publish_at", "09:15"))}.`
+          ? `New books go out automatically at ${esc(setting("schedule.publish_at", "10:00"))}.`
           : "Automatic publishing is off, so only calendar posts go out."}
         <div style="margin-top:10px"><button class="btn small" onclick="showTab('calendar')">Schedule a post</button></div></div>`;
 
@@ -447,7 +447,7 @@ function setDefaultTime() {
   if (!$("c-date") || $("c-date").value) return;
   const p = partsIn(new Date(Date.now() + 24 * 3600e3), tz());
   $("c-date").value = `${p.y}-${String(p.m).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`;
-  $("c-time").value = setting("schedule.publish_at", "09:15").padStart(5, "0");
+  $("c-time").value = setting("schedule.publish_at", "10:00").padStart(5, "0");
   $("c-date").min = dayKey(new Date().toISOString());
 }
 
@@ -587,6 +587,15 @@ async function copyCaption(i) {
 }
 
 /* -------------------------------------------------------------- schedule */
+// Defaults match config.yml; the panel only stores what you change.
+const STORES = [
+  { key: "gumroad", label: "Gumroad", on: true, how: "Automatic: listed and published for you." },
+  { key: "etsy", label: "Etsy", on: false, how: "Automatic once your Etsy key and sign-in are set up (docs/ETSY.md). Until then it is skipped with a warning; the other stores still post." },
+  { key: "raketph", label: "Raket.ph", on: true, how: "No API: a ready-to-paste listing is written for you." },
+  { key: "payhip", label: "Payhip", on: true, how: "No product API: a ready-to-paste listing is written for you." },
+  { key: "lemonsqueezy", label: "Lemon Squeezy", on: true, how: "No product API: a ready-to-paste listing is written for you." },
+];
+
 function schedule() {
   const days = setting("schedule.days", ["mon","tue","wed","thu","fri","sat","sun"]);
   const auto = setting("schedule.auto", true);
@@ -598,7 +607,7 @@ function schedule() {
           Off = only what's on the calendar goes out.</span></span></label>
       <div class="row">
         <div class="field"><label for="s-time">Daily slot <span class="hint">24-hour, your time zone</span></label>
-          <input id="s-time" type="time" value="${esc(setting("schedule.publish_at", "09:15"))}"></div>
+          <input id="s-time" type="time" value="${esc(setting("schedule.publish_at", "10:00"))}"></div>
         <div class="field"><label for="s-tz">Time zone <span class="hint">Calendar times use this too</span></label>
           <input id="s-tz" type="text" value="${esc(tz())}" placeholder="Asia/Manila"></div>
       </div>
@@ -625,6 +634,12 @@ function schedule() {
           <input id="s-folder" type="text" value="${esc(setting("source.folder_id", ""))}" placeholder="from config.yml if blank"></div>
       </div>
     </div>
+    <div class="card">
+      <h2>Where it posts</h2>
+      <p class="sub" style="margin-bottom:12px">Switch a store off and new books stop going there from the next run.</p>
+      ${STORES.map((st) => `<label class="switch"><input type="checkbox" id="p-${st.key}" ${setting(`platforms.${st.key}.enabled`, st.on) ? "checked" : ""}>
+        <span><b>${st.label}</b><span class="sub">${st.how}</span></span></label>`).join("")}
+    </div>
     <div class="actions"><button class="btn" id="save-schedule" onclick="saveSchedule()">Save</button></div>`;
 }
 
@@ -633,6 +648,8 @@ function marketing() {
   return `
     <div class="card">
       <h2>How your listings read</h2>
+      <div style="margin-bottom:16px"><label for="m-shop">Shop name <span class="hint">Signed at the bottom of every listing</span></label>
+        <input id="m-shop" type="text" value="${esc(setting("marketing.shop_name", "Crayon & Giggles"))}"></div>
       <div style="margin-bottom:16px"><label for="m-audience">Who you're writing for</label>
         <input id="m-audience" type="text" value="${esc(setting("marketing.audience", ""))}" placeholder="from config.yml if blank"></div>
       <div style="margin-bottom:16px"><label for="m-promise">Your shop's promise <span class="hint">Closes every listing</span></label>
@@ -685,6 +702,8 @@ function saveSchedule() {
       window_minutes: num("s-window"), settle_minutes: num("s-settle") }),
       days: [...document.querySelectorAll("#s-days input:checked")].map((i) => i.value) };
     m.pricing = { ...(m.pricing || {}), ...clean({ default: $("s-price").value.trim() }) };
+    m.platforms = { ...(m.platforms || {}) };
+    for (const st of STORES) m.platforms[st.key] = { ...(m.platforms[st.key] || {}), enabled: $("p-" + st.key).checked };
     const folder = $("s-folder").value.trim();
     m.source = { ...(m.source || {}) };
     if (folder) m.source.folder_id = folder; else delete m.source.folder_id;
@@ -694,7 +713,7 @@ function saveSchedule() {
 function saveMarketing() {
   return saveSettings("save-marketing", (m) => {
     m.marketing = { ...(m.marketing || {}), ...clean({
-      audience: $("m-audience").value.trim(), brand_promise: $("m-promise").value.trim(),
+      shop_name: $("m-shop").value.trim(), audience: $("m-audience").value.trim(), brand_promise: $("m-promise").value.trim(),
       refund_period: $("m-refund").value, receipt: $("m-receipt").value.trim() }),
       guarantees: $("m-guarantees").value.split("\n").map((s) => s.trim()).filter(Boolean),
       base_tags: $("m-tags").value.split(",").map((s) => s.trim()).filter(Boolean) };

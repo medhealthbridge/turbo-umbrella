@@ -8,11 +8,12 @@ import { db } from "./_db.js";
 const ALLOWED = {
   schedule: ["auto", "timezone", "publish_at", "window_minutes", "days", "max_per_run", "min_hours_between", "settle_minutes"],
   pricing: ["default", "rules"],
-  marketing: ["audience", "brand_promise", "guarantees", "base_tags", "max_tags", "receipt", "refund_period", "title_suffix"],
+  marketing: ["audience", "brand_promise", "guarantees", "base_tags", "max_tags", "receipt", "refund_period", "title_suffix", "shop_name"],
   source: ["folder_id", "recursive", "ignore_patterns", "min_size_mb"],
   images: ["enabled", "quality"],
   dashboard: ["title", "subtitle", "currency"],
 };
+export const PLATFORMS = ["gumroad", "etsy", "raketph", "payhip", "lemonsqueezy"];
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 export function clean(incoming) {
@@ -26,9 +27,22 @@ export function clean(incoming) {
     }
     if (Object.keys(kept).length) out[section] = kept;
   }
-  for (const key of ["platforms", "social"]) {
-    if (incoming[key] && typeof incoming[key] === "object") out[key] = incoming[key];
+  // Stores: only the ones the publisher knows, and only their on/off switches.
+  // Keys and credentials stay in config.yml and the GitHub secrets.
+  if (incoming.platforms && typeof incoming.platforms === "object") {
+    const stores = {};
+    for (const name of PLATFORMS) {
+      const given = incoming.platforms[name];
+      if (!given || typeof given !== "object") continue;
+      const kept = {};
+      for (const field of ["enabled", "publish"]) {
+        if (typeof given[field] === "boolean") kept[field] = given[field];
+      }
+      if (Object.keys(kept).length) stores[name] = kept;
+    }
+    if (Object.keys(stores).length) out.platforms = stores;
   }
+  if (incoming.social && typeof incoming.social === "object") out.social = incoming.social;
   return out;
 }
 

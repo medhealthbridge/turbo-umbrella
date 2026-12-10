@@ -74,7 +74,7 @@ def collect(cfg, st):
     return candidates, service, overrides, artwork
 
 
-def publish_one(cfg, st, slug, source_file, service, overrides, dry_run, use_ai, artwork=()):
+def publish_one(cfg, st, slug, source_file, service, overrides, dry_run, use_ai, artwork=(), skip=()):
     """Download, write the listing, build the art, push it, record it."""
     log.step(f"Publishing {slug}")
 
@@ -142,6 +142,8 @@ def publish_one(cfg, st, slug, source_file, service, overrides, dry_run, use_ai,
         results = {}
         failures = []
         for platform in enabled_platforms(cfg, dry_run=dry_run):
+            if platform.name in skip:
+                continue  # not set up; already reported once in Preflight
             log.info(f"→ {platform.label}", indent=1)
             try:
                 platform.preflight()
@@ -172,7 +174,8 @@ def publish_one(cfg, st, slug, source_file, service, overrides, dry_run, use_ai,
             overall = "dry-run"
         elif not results:
             overall = "failed"
-        elif statuses <= {"published", "skipped"}:
+        # "prepared" = a manual store's listing is written and waiting for you.
+        elif statuses <= {"published", "skipped", "prepared"}:
             overall = "published"
         elif "published" in statuses or "draft" in statuses:
             overall = "partial"
@@ -203,12 +206,18 @@ def run(cfg, force=False, dry_run=False, only_slug="", use_ai=True, scan_only=Fa
     platforms = enabled_platforms(cfg, dry_run=dry_run)
     if not platforms:
         log.fail("no platform is enabled in config.yml — nothing could be published")
+    # A store that isn't set up is skipped, not fatal: switching Etsy on in the
+    # panel before its keys exist must not stop Gumroad from posting.
+    not_ready = set()
     for platform in platforms:
         try:
             platform.preflight()
             log.ok(f"{platform.label} ready")
         except log.AutopostError as exc:
-            log.fail(str(exc))
+            log.error(f"{platform.label} skipped this run: {exc}")
+            not_ready.add(platform.name)
+    if len(not_ready) == len(platforms):
+        log.fail("no enabled store is set up — nothing could be published")
     log.info(
         f"social: {', '.join(cfg.enabled_networks()) or 'off'}   ·   "
         f"AI polish: {'on' if use_ai and os.environ.get('ANTHROPIC_API_KEY') else 'off'}"
@@ -314,7 +323,8 @@ def run(cfg, force=False, dry_run=False, only_slug="", use_ai=True, scan_only=Fa
     for slug, source_file, post in work:
         try:
             book, overall, failures = publish_one(
-                cfg, st, slug, source_file, service, overrides, dry_run, use_ai, artwork
+                cfg, st, slug, source_file, service, overrides, dry_run, use_ai, artwork,
+                skip=not_ready,
             )
             if overall in ("published", "dry-run"):
                 published.append((slug, book))
