@@ -179,6 +179,30 @@ def main():
             check(rr["status"] == "prepared" and "Upload the PDF" in body and "drive.google" not in body, f"{nm}: listing written, PDF is uploaded not linked")
             check(cls(c).missing_secrets() == [], f"{nm}: needs no secrets")
 
+        print("more stores")
+        from autopost.platforms import amazonkdp as kdp, stores as more
+        book.pages = 26
+        cfg_all = config.Config({"marketing": {"shop_name": "Crayon & Giggles"}, "platforms": {
+            "amazonkdp": {"enabled": True}, "tpt": {"enabled": True}, "creativefabrica": {"enabled": True},
+            "shopee": {"enabled": True, "price": 249}, "lazada": {"enabled": True}}})
+        n = kdp.print_numbers(26)
+        check(n["pages"] == 52 and abs(n["spine"] - 0.1171) < 0.0005 and n["width"] == 17.367 and n["height"] == 11.25,
+              f"KDP: 26 single-sided pages -> 52 pages, 0.117 in spine, 17.37 x 11.25 in cover ({n})")
+        check(kdp.print_numbers(5)["pages"] == 24, "KDP: short books are padded to KDP's 24-page minimum")
+        check(kdp.print_numbers(45, single_sided=False)["pages"] == 46, "KDP: an odd page count is rounded up to even")
+        for cls, nm, must in ((kdp.AmazonKDP, "amazonkdp", ["Spine width", "Author", "Crayon & Giggles", "Keywords", "AI-generated"]),
+                              (more.TeachersPayTeachers, "tpt", ["Grade levels", "PreK"]),
+                              (more.CreativeFabrica, "creativefabrica", ["approved"]),
+                              (more.Shopee, "shopee", ["Price (PHP)", "249", "Check first"]),
+                              (more.Lazada, "lazada", ["Set your PHP price", "5 USD", "Check first"])):
+            rr = cls(cfg_all).publish(book, pdf)
+            body = (tmp / f"content/{nm}/animal-friends/listing.md").read_text()
+            check(rr["status"] == "prepared" and all(m in body for m in must), f"{nm}: listing has {', '.join(must)}")
+        kbody = (tmp / "content/amazonkdp/animal-friends/listing.md").read_text()
+        check("## Price (" not in kbody, "KDP: priced in KDP itself, not from Gumroad")
+        rk_body = (tmp / "content/raketph/animal-friends/listing.md").read_text()
+        check("Set your PHP price" in rk_body or "249" in rk_body, "Raket.ph no longer labels the USD price as PHP")
+
         print("dry run")
         before = len(mock.calls)
         p = platform()

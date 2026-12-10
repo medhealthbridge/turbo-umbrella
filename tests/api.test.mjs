@@ -255,10 +255,11 @@ test("the panel can only switch known stores on and off", async () => {
       etsy: { enabled: true, taxonomy_id: 99, api_key: "x" },
       gumroad: { enabled: "yes", publish: false },
       evil: { enabled: true },
+      amazonkdp: { enabled: true },
     },
     marketing: { shop_name: "Crayon & Giggles" },
   });
-  assert.deepEqual(out.platforms, { etsy: { enabled: true }, gumroad: { publish: false } });
+  assert.deepEqual(out.platforms, { etsy: { enabled: true }, gumroad: { publish: false }, amazonkdp: { enabled: true } });
   assert.equal(out.marketing.shop_name, "Crayon & Giggles");
 });
 

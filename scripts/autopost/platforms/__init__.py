@@ -10,9 +10,14 @@ from .gumroad import Gumroad
 from .lemonsqueezy import LemonSqueezy
 from .payhip import Payhip
 from .raketph import RaketPH
+from .amazonkdp import AmazonKDP
+from .stores import CreativeFabrica, Lazada, Shopee, TeachersPayTeachers
 
 
-REGISTRY = {p.name: p for p in (Gumroad, Payhip, LemonSqueezy, Etsy, RaketPH)}
+REGISTRY = {p.name: p for p in (
+    Gumroad, Payhip, LemonSqueezy, Etsy, RaketPH,
+    AmazonKDP, TeachersPayTeachers, CreativeFabrica, Shopee, Lazada,
+)}
 
 
 def enabled(cfg, dry_run=False):
