@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-10-01T02:17:33+00:00",
+  "generated_at": "2026-12-10T06:42:04+00:00",
   "live": 1,
   "queued": 0,
   "needs_attention": [],
   "catalog_value": 4.99,
   "pages_published": 0,
-  "next_window": "2026-10-02T09:15:00+08:00",
+  "next_window": "2026-12-11T10:00:00+08:00",
   "schedule": {
     "timezone": "Asia/Manila",
-    "publish_at": "09:15",
+    "publish_at": "10:00",
     "days": [
       "mon",
       "tue",
@@ -21,8 +21,16 @@
     "max_per_run": 1
   },
   "platforms": [
-    "gumroad"
+    "amazonkdp",
+    "gumroad",
+    "lemonsqueezy",
+    "payhip",
+    "raketph",
+    "tpt"
   ],
+  "source": {
+    "folder_id": "161VeirIHlTqbRb3__oURDOMVVRv4KD3N"
+  },
   "networks": [
     "facebook",
     "instagram",
@@ -47,5 +55,102 @@
       "updated_at": "2026-09-30T14:22:10Z"
     }
   ],
-  "log": []
+  "log": [
+    {
+      "at": "06:42:04",
+      "level": "step",
+      "step": "Preflight",
+      "text": "\n── Preflight ───────────────────────────────────────────────"
+    },
+    {
+      "at": "06:42:04",
+      "level": "ok",
+      "step": "Preflight",
+      "text": "  Amazon KDP ready"
+    },
+    {
+      "at": "06:42:04",
+      "level": "ok",
+      "step": "Preflight",
+      "text": "  Gumroad ready"
+    },
+    {
+      "at": "06:42:04",
+      "level": "ok",
+      "step": "Preflight",
+      "text": "  Lemon Squeezy ready"
+    },
+    {
+      "at": "06:42:04",
+      "level": "ok",
+      "step": "Preflight",
+      "text": "  Payhip ready"
+    },
+    {
+      "at": "06:42:04",
+      "level": "ok",
+      "step": "Preflight",
+      "text": "  Raket.ph ready"
+    },
+    {
+      "at": "06:42:04",
+      "level": "ok",
+      "step": "Preflight",
+      "text": "  Teachers Pay Teachers ready"
+    },
+    {
+      "at": "06:42:04",
+      "level": "info",
+      "step": "Preflight",
+      "text": "  social: facebook, instagram, pinterest, x   ·   AI polish: off"
+    },
+    {
+      "at": "06:42:04",
+      "level": "step",
+      "step": "Looking for new files",
+      "text": "\n── Looking for new files ───────────────────────────────────"
+    },
+    {
+      "at": "06:42:04",
+      "level": "warn",
+      "step": "Looking for new files",
+      "text": "  no service account configured — only books.json `link:` entries can be used"
+    },
+    {
+      "at": "06:42:04",
+      "level": "info",
+      "step": "Looking for new files",
+      "text": "  0 PDF(s) in the folder, 0 new since the last run"
+    },
+    {
+      "at": "06:42:04",
+      "level": "step",
+      "step": "Schedule",
+      "text": "\n── Schedule ────────────────────────────────────────────────"
+    },
+    {
+      "at": "06:42:04",
+      "level": "info",
+      "step": "Schedule",
+      "text": "  now:  Thu 10 Dec 14:42 PST"
+    },
+    {
+      "at": "06:42:04",
+      "level": "info",
+      "step": "Schedule",
+      "text": "  next automatic window: Fri 11 Dec 10:00 PST"
+    },
+    {
+      "at": "06:42:04",
+      "level": "info",
+      "step": "Schedule",
+      "text": "  automatic: holding — too late — the 10:00 window closed 162 min ago"
+    },
+    {
+      "at": "06:42:04",
+      "level": "ok",
+      "step": "Schedule",
+      "text": "nothing new to publish — every PDF in the folder is already live"
+    }
+  ]
 }
