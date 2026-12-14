@@ -295,6 +295,9 @@ def main():
             "AUTOPOST_LOCAL_DIR": str(drive),
             "GUMROAD_ACCESS_TOKEN": "smoke-test",
             "NO_AI": "true",
+            # Never read in local-directory mode; here so the checks below can
+            # prove the folder's ID stays out of the public log and status file.
+            "GDRIVE_FOLDER_ID": "SECRETFOLDER123",
         }
         for key in ("ANTHROPIC_API_KEY", "GOOGLE_SERVICE_ACCOUNT_JSON", "DATABASE_URL"):
             env.pop(key, None)
@@ -330,7 +333,11 @@ def main():
         check("the run was recorded", backend.run_recorded())
         check("social captions were kept", backend.social_recorded("ocean-buddies-coloring"))
         check("the generated images were kept", backend.generated_art("ocean-buddies-coloring"))
+        check("the run log never names the Drive folder (public Actions log)",
+              "SECRETFOLDER123" not in first.stdout + first.stderr)
         if backend.name == "files":
+            check("the committed status.json never names the Drive folder (public repo)",
+                  "SECRETFOLDER123" not in (repo / "docs" / "status.json").read_text())
             check("the control panel was not overwritten by the run",
                   (repo / "docs" / "index.html").read_text().lstrip().startswith("<!doctype html>"))
 

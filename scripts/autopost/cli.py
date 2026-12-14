@@ -64,7 +64,9 @@ def cmd_plan(cfg):
     log.info(f"right now     {'would publish' if may else 'holding'} — {reason}")
 
     log.step("Configuration")
-    log.info(f"drive folder  {cfg.folder_id or '(not set)'}")
+    # The Actions log of a public repository is public: say whether a folder is
+    # set, never its ID.
+    log.info(f"drive folder  {'set' if cfg.folder_id else '(not set)'}")
     log.info(f"platforms     {', '.join(cfg.enabled_platforms()) or 'none'}")
     log.info(f"social        {', '.join(cfg.enabled_networks()) or 'off'}")
     log.info(f"default price {cfg.get('pricing.default')}")

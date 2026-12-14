@@ -213,7 +213,9 @@ def scan_local(directory, recursive=True, ignore=None, min_size_mb=0.0):
 
 def download_link(url, dest):
     """A public 'anyone with the link' Drive file, or any direct URL."""
-    log.info(f"fetching via link: {url}", indent=2)
+    # Never log the link itself: the Actions log of a public repository is
+    # public, and the link downloads the book.
+    log.info("fetching via link from books.json", indent=2)
     result = subprocess.run(
         ["gdown", "--fuzzy", "-O", str(dest), url], capture_output=True, text=True
     )

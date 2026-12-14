@@ -23,6 +23,19 @@ Chromium via Playwright. Candidate: branch `claude/epic-brown-e3dc63` on top of
 | Q-FUN-01 | Folder precedence: a `GDRIVE_FOLDER_ID` variable silently overrode the panel's folder; runs recorded config.yml's value, not the folder watched | Panel setting wins; runs record the effective folder | VERIFIED (smoke) |
 | Q-REG-01 | Regression suites | `npm test` 32/32; `smoke.py` 49 (files) / 45 (Postgres); `etsy_test.py` all passed; panel in Chromium (desktop light, phone dark): no page errors, no sideways scroll | VERIFIED |
 
+## 2026-12-14 — follow-up on the same branch (leak check)
+
+Checked every file in the tree and all 29 commits of history for Drive links and IDs.
+
+| ID | Check | Result | State |
+|---|---|---|---|
+| Q-SEC-10 | The folder ID was still public after Q-SEC-03: in `README.md`, a `config.yml` comment and `docs/status.json` | Removed from all three | VERIFIED (`git grep`) |
+| Q-SEC-11 | Q-SEC-03's precedence change made each run write the effective folder (panel or `GDRIVE_FOLDER_ID`) into `docs/status.json`, which the workflow commits to the public repo (production runs in files mode, Q-OPS-02) | The committed file never names the folder; the database run record still does, for the panel's link | VERIFIED (smoke: fails without the fix) |
+| Q-SEC-12 | The Actions log (public for a public repo) printed the folder ID and any `books.json` download link | Log says only whether a folder is set; link never logged | VERIFIED (smoke) |
+| Q-SEC-13 | `books.json` held an "anyone with the link" share link to a paid, live PDF (Mermaid Friends Coloring Book 3) | Link removed (the book is already live, so the publisher no longer needs it); README warns against links for paid books | IMPLEMENTED — the link stays in git history, so it works until the owner sets that file to Restricted in Drive |
+| Q-SEC-14 | `content/` share links (Q-SEC-02) in history | `content/` has never been committed; nothing to clean | VERIFIED |
+| Q-REG-02 | Regression suites after the follow-up | `npm test` 32/32; `smoke.py` 51 (files) / 46 (Postgres); `etsy_test.py` all passed; `publish.py plan` OK | VERIFIED |
+
 ## Blocked or not assessed
 
 | ID | Item | State | Next action / owner |
@@ -35,3 +48,5 @@ Chromium via Playwright. Candidate: branch `claude/epic-brown-e3dc63` on top of
 | Q-OPS-04 | Alerting on failed runs or a missed daily report | NOT IMPLEMENTED | GitHub emails on failed workflow runs by default; nothing alerts on a missed cron |
 | Q-SEC-09 | Neon password was pasted in chat twice | BLOCKED | Owner resets it in Neon and updates `DATABASE_URL` everywhere |
 | Q-LOAD-01 | Load testing | NOT APPLICABLE | One owner account; traffic is the owner plus one cron a day and an hourly job |
+| Q-SEC-15 | Folder ID and one PDF share link remain in public git history | BLOCKED | Owner: set the Drive folder and the Mermaid Friends PDF to Restricted (or move the books to a new private folder). Rewriting history or making the repo private is the owner's call |
+| Q-SEC-16 | Lockout as denial of service: 100 wrong passwords from anywhere lock the owner out for 15 minutes | ACCEPTED RISK | Tradeoff of the overall limit; revisit if it ever happens |

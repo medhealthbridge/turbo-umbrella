@@ -64,9 +64,11 @@ Repo → **Settings → Secrets and variables → Actions → New repository sec
 6. In that JSON find `"client_email"` — something like
    `name@project.iam.gserviceaccount.com`. **Share your Drive books folder
    with that address** (Viewer is enough). This step is the one people miss.
-7. The folder is already set in `config.yml` as
-   `161VeirIHlTqbRb3__oURDOMVVRv4KD3N`. To watch a different one, change
-   `source.folder_id` there.
+7. Tell the publisher which folder to watch: paste the folder's link in the
+   control panel (Start here → Use a different folder), or set the
+   `GDRIVE_FOLDER_ID` repository variable. Don't put it in `config.yml`:
+   this repository is public. Keep the folder's General access on
+   **Restricted**; the service account is all that needs to see it.
 
 ### 3. Optional — Claude writes the copy
 
@@ -182,7 +184,10 @@ optional, and anything you leave out is generated:
 }
 ```
 
-A `"link"` field still works for a book that is not in the Drive folder.
+A `"link"` field still works for a book that is not in the Drive folder, but
+avoid it for paid books: this repository is public, and a share link that
+downloads the PDF gives the book away to anyone who reads `books.json`. Put
+the PDF in the Drive folder instead. Once a book is live, remove its link.
 
 ---
 

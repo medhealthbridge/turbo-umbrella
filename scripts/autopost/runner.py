@@ -35,10 +35,11 @@ def collect(cfg, st):
             folder = cfg.folder_id
             if not folder:
                 log.fail(
-                    "no Drive folder configured. Set source.folder_id in config.yml "
-                    "(the part of the folder URL after /folders/)."
+                    "no Drive folder configured. Paste the folder's link in the control "
+                    "panel (Start here), or set the GDRIVE_FOLDER_ID repository variable."
                 )
-            log.info(f"scanning Drive folder {folder}")
+            # The folder's ID stays out of the log: this repository is public.
+            log.info("scanning the Drive folder")
             files, artwork = sources.scan_drive(service, folder, recursive, ignore, min_size)
         else:
             log.warn("no service account configured — only books.json `link:` entries can be used")

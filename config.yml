@@ -62,7 +62,7 @@ source:
 
   # The Drive folder to watch. This is the part of the folder URL
   # after /folders/ :
-  #   drive.google.com/drive/folders/161VeirIHlTqbRb3__oURDOMVVRv4KD3N
+  #   drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQrStUvWxYz012345
   #                                  ^------------ this ------------^
   # Setting it here means you do NOT need the GDRIVE_FOLDER_ID
   # repository variable (if that variable is set, it wins).

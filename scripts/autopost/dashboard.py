@@ -67,6 +67,10 @@ def build(cfg, st, queue=None, output=None):
 
     where = store.get()
     if where.kind == "files":
+        # This file is committed to a public repository, so it never names the
+        # Drive folder: with the folder's ID, anyone could try to open it. The
+        # database run record (below) keeps it, for the panel's folder link.
+        snapshot["source"] = {"folder_id": ""}
         # The run log, the timestamp and the next window change every hour even
         # when nothing happened. Rewriting the file for those alone would mean
         # a commit — and a redeploy — every hour, so only real changes count.
