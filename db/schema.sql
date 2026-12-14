@@ -104,3 +104,15 @@ create table if not exists autopost_credentials (
   value       text not null,
   updated_at  timestamptz not null default now()
 )
+
+-- ;;
+-- Failed panel sign-ins, for rate limiting (api/session.js). Kept in the
+-- database because serverless instances share nothing in memory. Rows older
+-- than a day are deleted as new failures arrive.
+create table if not exists autopost_login_failures (
+  id  bigserial primary key,
+  ip  text not null,
+  at  timestamptz not null default now()
+)
+-- ;;
+create index if not exists autopost_login_failures_ip_at on autopost_login_failures (ip, at)

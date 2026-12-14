@@ -56,7 +56,7 @@ def build(cfg, st, queue=None, output=None):
         },
         "platforms": cfg.enabled_platforms(),
         # The folder this run watched, so the panel can link to it.
-        "source": {"folder_id": cfg.get("source.folder_id") or ""},
+        "source": {"folder_id": cfg.folder_id},
         "networks": cfg.enabled_networks(),
         "queue": queue,
         "books": entries,
@@ -67,6 +67,10 @@ def build(cfg, st, queue=None, output=None):
 
     where = store.get()
     if where.kind == "files":
+        # This file is committed to a public repository, so it never names the
+        # Drive folder: with the folder's ID, anyone could try to open it. The
+        # database run record (below) keeps it, for the panel's folder link.
+        snapshot["source"] = {"folder_id": ""}
         # The run log, the timestamp and the next window change every hour even
         # when nothing happened. Rewriting the file for those alone would mean
         # a commit — and a redeploy — every hour, so only real changes count.

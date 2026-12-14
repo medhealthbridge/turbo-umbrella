@@ -31,9 +31,9 @@ async function admin(sql) {
 
 // ------------------------------------------------------------ fake http
 
-function call(handler, { method = "GET", body, cookie, url = "/api/x" } = {}) {
+function call(handler, { method = "GET", body, cookie, url = "/api/x", headers: sent = {} } = {}) {
   return new Promise((resolve, reject) => {
-    const req = { method, url, headers: cookie ? { cookie } : {}, body };
+    const req = { method, url, headers: { ...sent, ...(cookie ? { cookie } : {}) }, body };
     const headers = {};
     const res = {
       statusCode: 200,
@@ -278,4 +278,20 @@ test("state says which connections exist, never their values", { skip }, async (
     delete process.env.GUMROAD_ACCESS_TOKEN;
     delete process.env.CRON_SECRET;
   }
+});
+
+test("sign-in is rate limited per address, and the limit holds for the right password too", { skip }, async () => {
+  const from = { "x-forwarded-for": "203.0.113.7, 10.0.0.1" };
+  for (let i = 0; i < 10; i++) {
+    const r = await call(api.session, { method: "POST", body: { password: "guess" + i }, headers: from });
+    assert.equal(r.status, 401, `attempt ${i + 1}`);
+  }
+  const blocked = await call(api.session, { method: "POST", body: { password: "correct horse" }, headers: from });
+  assert.equal(blocked.status, 429);
+  assert.equal(blocked.headers["retry-after"], "900");
+  assert.equal(blocked.headers["set-cookie"], undefined, "no session while locked out");
+
+  // Another address is unaffected and signs in; success clears its own failures.
+  const other = await call(api.session, { method: "POST", body: { password: "correct horse" }, headers: { "x-forwarded-for": "198.51.100.9" } });
+  assert.equal(other.status, 200);
 });

@@ -42,15 +42,8 @@ class ManualListing(Platform):
         return [f"## Price ({currency})", f"Set your {currency} price. Your Gumroad price is {usd} USD.",
                 f"(Save it as platforms.{self.name}.price in config.yml to fill this in.)", ""]
 
-    def drive_link(self, book):
-        file_id = str(getattr(book.source_file, "id", "") or "")
-        if not file_id or ":" in file_id:  # books.json stubs have no Drive file
-            return book.listing.get("link", "")
-        return f"https://drive.google.com/file/d/{file_id}/view?usp=sharing"
-
     def render(self, book):
         listing = book.listing
-        link = self.drive_link(book)
         return "\n".join([
             f"# {listing['title']}",
             "",
@@ -62,10 +55,12 @@ class ManualListing(Platform):
             "## Description", plain_text(listing.get("description_html")) or listing.get("summary", ""), "",
             *self.extra(book),
             "## Image", "cover.jpg (in this folder)", "",
+            # The share link is never written here: this folder is committed to
+            # the repository, and a public repository would give the PDF away.
             *(["## File", "Upload the PDF (the same one that is in your Drive folder).", ""] if self.hosts_file else [
                 "## File link",
-                link or "(none — upload the PDF, or share it from Drive and paste the link)",
-                "Make sure the Drive link is set to “Anyone with the link can view”.",
+                "In Google Drive, right-click the PDF → Share → copy the link, and paste it into the store.",
+                "Don't paste that link anywhere public: anyone who has it can download the book.",
                 "",
             ]),
         ])
